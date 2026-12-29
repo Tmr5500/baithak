@@ -28,5 +28,67 @@ setLanguage(savedLanguage==='en'?'en':'ur',{remember:false});
 document.querySelectorAll('[data-language]').forEach(btn=>btn.addEventListener('click',()=>setLanguage(btn.dataset.language)));
 toggle.addEventListener('click',()=>{if(toggle.getAttribute('aria-expanded')==='true')closeNav();else{toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label',labels[language].close);nav.classList.add('open')}});
 nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeNav));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeNav()});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape' && nav.classList.contains('open')){closeNav();toggle.focus()}
+});
+document.addEventListener('click',e=>{
+ if(nav.classList.contains('open')&&!nav.contains(e.target)&&!toggle.contains(e.target))closeNav()
+});
+document.addEventListener('focusin',e=>{
+ if(!e.target.closest('.header'))closeNav()
+});
+matchMedia('(max-width:1120px)').addEventListener('change',closeNav);
 document.getElementById('year').textContent=new Date().getFullYear();
+
+
+// Keep the full story and all photos visible without scripting.
+const compact = matchMedia('(max-width:700px)');
+const more = document.getElementById('story-more');
+const storyToggle = document.querySelector('.story-toggle');
+const track = document.getElementById('gallery-track');
+const selector = document.querySelector('.gallery-selector');
+const photos = Array.from(track.children);
+const selectors = Array.from(selector.children);
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let expanded = false;
+
+function sizeContent(){
+ storyToggle.hidden = selector.hidden = !compact.matches;
+ more.hidden = compact.matches && !expanded;
+ storyToggle.setAttribute('aria-expanded', String(!more.hidden));
+}
+storyToggle.addEventListener('click',()=>{
+ expanded = !expanded;
+ sizeContent();
+ if(!expanded && storyToggle.getBoundingClientRect().top < document.querySelector('.header').offsetHeight){
+   storyToggle.scrollIntoView({block:'center',behavior:'instant'});
+ }
+});
+compact.addEventListener('change',sizeContent);
+sizeContent();
+
+// Physical offsets work in both scroll directions, including RTL Safari.
+function offsetOf(photo){
+ const bounds=track.getBoundingClientRect(), rect=photo.getBoundingClientRect();
+ return root.dir==='rtl' ? rect.right-bounds.right : rect.left-bounds.left;
+}
+function showSelection(){
+ if(!compact.matches)return;
+ const middle=track.getBoundingClientRect().left+track.clientWidth/2;
+ const distances=photos.map(p=>Math.abs(p.getBoundingClientRect().left+p.offsetWidth/2-middle));
+ const current=distances.indexOf(Math.min(...distances));
+ selectors.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===current)));
+}
+selectors.forEach((button,index)=>button.addEventListener('click',()=>{
+ track.scrollBy({left:offsetOf(photos[index]),behavior:reducedMotion.matches?'instant':'smooth'});
+}));
+let scheduled=false;
+function refreshPhoto(){
+ if(scheduled)return;
+ scheduled=true;
+ requestAnimationFrame(()=>{scheduled=false;showSelection()});
+}
+track.addEventListener('scroll',refreshPhoto,{passive:true});
+window.addEventListener('resize',refreshPhoto);
+document.querySelectorAll('[data-language]').forEach(button=>button.addEventListener('click',refreshPhoto));
+refreshPhoto();
