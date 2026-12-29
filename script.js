@@ -70,7 +70,7 @@ sizeContent();
 // Physical offsets work in both scroll directions, including RTL Safari.
 function offsetOf(photo){
  const bounds=track.getBoundingClientRect(), rect=photo.getBoundingClientRect();
- return root.dir==='rtl' ? rect.right-bounds.right : rect.left-bounds.left;
+ return (rect.left+rect.right-bounds.left-bounds.right)/2;
 }
 function showSelection(){
  if(!compact.matches)return;

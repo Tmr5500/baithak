@@ -1,14 +1,14 @@
 <!doctype html><html lang="en"><meta charset=utf-8><meta name="robots" content="noindex,nofollow"><title>Baithak – mobile layout check</title>
 <style>body{display:flex;justify-content:center;gap:12px;background:#d9d9d9;font:13px Arial;color:#111;direction:ltr;margin:6px}iframe{display:block;border:none;background:white}p{margin:6px auto}button{padding:5px 11px}aside{width:93px}aside button{display:block;width:100%;margin-bottom:5px}</style>
 <aside><button data-id="home">home</button><button data-id="experience">experience</button><button data-id="gallery">gallery</button><button data-id="events">events</button><button data-id="menu">menu</button><button data-id="visit">visit</button><button id="lang">Switch</button><button id="check">Widths</button></aside>
-<div><p>320 × 660 <span></span></p><iframe title="320px" src="./?v=11" width="320" height="660"></iframe></div><div><p>390 × 844 <span></span></p><iframe title="390px" src="./?v=11" width="390" height="844"></iframe></div><div><p>430 × 855 <span></span></p><iframe title="430px" src="./?v=11" width="430" height="855"></iframe></div>
+<div><p>320 × 660 <span></span></p><iframe title="320px" src="./?v=12" width="320" height="660"></iframe></div><div><p>390 × 844 <span></span></p><iframe title="390px" src="./?v=11" width="390" height="844"></iframe></div><div><p>430 × 855 <span></span></p><iframe title="430px" src="./?v=11" width="430" height="855"></iframe></div>
 <script>
 const frames=[...document.querySelectorAll('iframe')];
 function checkWidths(){frames.forEach(f=>{
 const doc=f.contentDocument;
 if(!doc.body)return;
 const width=doc.documentElement.clientWidth;
-const bad=[...doc.querySelectorAll('header,main,footer,section,button,.brand,.actions a,.contact>div,h1,h2,.hero-copy,.events-inner,.events-call,.story-copy p')].filter(el=>el.offsetWidth && (el.getBoundingClientRect().left < -1 || el.getBoundingClientRect().right > width+1|| el.scrollWidth>el.clientWidth+2)).map(el=>el.id||el.className||el.tagName);
+const bad=[...doc.querySelectorAll('header,main,footer,section,button,.brand,.actions a,.contact>div,h1,h2,.hero-copy,.events-inner,.events-call,.story-copy p')].filter(el=>el.offsetWidth && (el.getBoundingClientRect().left < doc.documentElement.getBoundingClientRect().left-1 || el.getBoundingClientRect().right > doc.documentElement.getBoundingClientRect().right+1|| el.scrollWidth>el.clientWidth+2)).map(el=>el.id||el.className||el.tagName);
 f.parentElement.querySelector('span').textContent=doc.documentElement.lang+' / '+width+'px / '+(doc.documentElement.scrollWidth>width?'page overflow':'page fits')+' / '+bad.join(' ');
 })}
 document.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>frames.forEach(f=>f.contentDocument.querySelector('nav a[href="#'+b.dataset.id+'"]').click()));
